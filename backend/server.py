@@ -304,11 +304,10 @@ async def update_rental(rental_id: str, update: RentalUpdate):
 async def get_rental_history(date: Optional[str] = None):
     query = {"status": "completed"}
     if date:
-        rentals = await db.rentals.find(query, {"_id": 0}).to_list(1000)
-        filtered = [r for r in rentals if r.get('start_time', '').startswith(date)]
-        return filtered
+        # Date filter on ISO-formatted start_time (YYYY-MM-DD...)
+        query["start_time"] = {"$regex": f"^{date}"}
     
-    rentals = await db.rentals.find(query, {"_id": 0}).sort("start_time", -1).limit(100).to_list(100)
+    rentals = await db.rentals.find(query, {"_id": 0}).sort("start_time", -1).limit(200).to_list(200)
     return rentals
 
 @api_router.get("/rentals/{rental_id}")
@@ -321,7 +320,7 @@ async def get_rental(rental_id: str):
 # Product endpoints
 @api_router.get("/products")
 async def get_products():
-    products = await db.products.find({}, {"_id": 0}).to_list(1000)
+    products = await db.products.find({}, {"_id": 0}).sort("created_at", -1).limit(200).to_list(200)
     return products
 
 @api_router.post("/products")
@@ -416,8 +415,8 @@ async def create_checkout(request: Request, package_data: Dict):
     return {"url": session.url, "session_id": session.session_id}
 
 @api_router.get("/payments/status/{session_id}")
-async def get_payment_status(session_id: str):
-    host_url = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001')
+async def get_payment_status(session_id: str, request: Request):
+    host_url = str(request.base_url).rstrip('/')
     webhook_url = f"{host_url}/api/webhook/stripe"
     stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
     
@@ -735,7 +734,7 @@ async def update_settings(settings: Dict):
 
 # Upload endpoint
 @api_router.post("/upload")
-async def upload_file(file: UploadFile = File(...)):
+async def upload_file(request: Request, file: UploadFile = File(...)):
     file_ext = Path(file.filename).suffix
     file_id = str(uuid.uuid4())
     filename = f"{file_id}{file_ext}"
@@ -744,8 +743,8 @@ async def upload_file(file: UploadFile = File(...)):
     with file_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
-    # Return full URL with BACKEND_URL
-    backend_url = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001')
+    # Build absolute URL from the incoming request (works in any env)
+    backend_url = str(request.base_url).rstrip('/')
     full_url = f"{backend_url}/uploads/{filename}"
     
     return {"url": full_url}
