@@ -87,3 +87,9 @@ Configurações → Upload QR Code PIX → Salvar
 - Movidos `DailySummary` + `WeeklyChart` para essa página
 - Dashboard ficou limpo (sem faturamento à vista)
 - Botão verde "Faturamento" (gradient emerald-green, ícone TrendingUp) no topo do `/dashboard` para acessar
+
+## Iteração 7 (Jan/2026) - QR PIX padrão cadastrado
+- `settings.pix_qr_url` definido para o QR enviado pelo usuário (artifacts/u59fhdps_codigo qr limpo.jpg)
+- Já aparece automaticamente nos modais de finalização (locação prancha + sessão volei/futebol) via `PixQuickPay`
+- Aparece também no comprovante (`/comprovante/:id`) através do código já existente em `ReceiptPage.js`
+- Usuário pode trocar a qualquer momento em `/configuracoes`
