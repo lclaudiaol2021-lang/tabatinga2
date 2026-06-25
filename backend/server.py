@@ -739,6 +739,32 @@ async def get_today_summary():
         "grand_total": round(rentals_total + volei_total + futebol_total, 2),
     }
 
+# Weekly summary endpoint (last 7 days including today)
+@api_router.get("/summary/week")
+async def get_week_summary():
+    from datetime import timedelta
+    today = datetime.now(timezone.utc).date()
+    days = [(today - timedelta(days=i)) for i in range(6, -1, -1)]  # oldest -> today
+
+    rentals = await db.rentals.find({"status": "completed"}, {"_id": 0}).to_list(5000)
+    players = await db.players.find({"status": "completed"}, {"_id": 0}).to_list(5000)
+
+    result = []
+    for d in days:
+        ds = d.strftime("%Y-%m-%d")
+        r_total = sum(float(r.get("final_amount") or 0) for r in rentals if str(r.get("start_time", "")).startswith(ds))
+        v_total = sum(float(p.get("final_amount") or 0) for p in players if p.get("sport") == "volei" and str(p.get("start_time", "")).startswith(ds))
+        f_total = sum(float(p.get("final_amount") or 0) for p in players if p.get("sport") == "futebol" and str(p.get("start_time", "")).startswith(ds))
+        result.append({
+            "date": ds,
+            "label": d.strftime("%a %d/%m"),
+            "rentals": round(r_total, 2),
+            "volei": round(v_total, 2),
+            "futebol": round(f_total, 2),
+            "total": round(r_total + v_total + f_total, 2),
+        })
+    return result
+
 # Player (volei/futebol) endpoints
 @api_router.post("/players/start")
 async def start_player(data: PlayerStart):

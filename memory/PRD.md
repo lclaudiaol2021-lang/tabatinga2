@@ -70,3 +70,13 @@ Configurações → Upload QR Code PIX → Salvar
   - Total geral em destaque (font 5xl-6xl)
   - 3 sub-cards: Pranchas / Vôlei / Futebol com contagem + valor
   - Botão "Atualizar" manual + auto-refresh a cada 60s
+
+## Iteração 5 (Jan/2026) - Gráfico semanal de faturamento
+### Implementado
+- Backend: `GET /api/summary/week` retorna array com 7 dias (mais antigo -> hoje) com `{date, label, rentals, volei, futebol, total}`
+- Frontend: componente `WeeklyChart.js` usando recharts
+  - Barras empilhadas: pranchas (azul), vôlei (laranja), futebol (verde)
+  - Eixo X com dia da semana abreviado em pt-BR (Seg/Ter/.../Dom)
+  - Tooltip mostrando valores de cada categoria + total do dia
+  - "Total na semana" em destaque no canto direito
+  - Auto-refresh a cada 120s

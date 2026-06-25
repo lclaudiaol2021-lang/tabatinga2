@@ -15,6 +15,7 @@ import DuchaTimer from "@/components/DuchaTimer";
 import PlayersControl from "@/components/PlayersControl";
 import PixQuickPay from "@/components/PixQuickPay";
 import DailySummary from "@/components/DailySummary";
+import WeeklyChart from "@/components/WeeklyChart";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -438,6 +439,7 @@ const DashboardPage = () => {
         {/* Conteúdo Principal */}
         <main className="flex-1 ml-80 px-6 py-8">
           <DailySummary />
+          <WeeklyChart />
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-4xl font-bold" data-testid="dashboard-title">Controle de Pranchas</h1>
             <div className="flex gap-3 flex-wrap">
