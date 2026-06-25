@@ -14,6 +14,7 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 import DuchaTimer from "@/components/DuchaTimer";
 import PlayersControl from "@/components/PlayersControl";
 import PixQuickPay from "@/components/PixQuickPay";
+import DailySummary from "@/components/DailySummary";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -436,6 +437,7 @@ const DashboardPage = () => {
 
         {/* Conteúdo Principal */}
         <main className="flex-1 ml-80 px-6 py-8">
+          <DailySummary />
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-4xl font-bold" data-testid="dashboard-title">Controle de Pranchas</h1>
             <div className="flex gap-3 flex-wrap">

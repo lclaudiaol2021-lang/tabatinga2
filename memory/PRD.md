@@ -61,3 +61,12 @@
 
 ### Como o admin cadastra o QR
 Configurações → Upload QR Code PIX → Salvar
+
+## Iteração 4 (Jan/2026) - Resumo do dia (caixa)
+### Implementado
+- Backend: `GET /api/summary/today` retorna `{date, rentals, volei, futebol, grand_total}` somando `final_amount` de rentals e players concluídos hoje (UTC)
+- Frontend: componente `DailySummary.js` no topo do dashboard
+  - Card em gradiente verde com data por extenso em pt-BR
+  - Total geral em destaque (font 5xl-6xl)
+  - 3 sub-cards: Pranchas / Vôlei / Futebol com contagem + valor
+  - Botão "Atualizar" manual + auto-refresh a cada 60s

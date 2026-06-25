@@ -699,6 +699,46 @@ async def get_surf_news():
     random.shuffle(news)
     return news[:9]
 
+# Daily summary endpoint
+@api_router.get("/summary/today")
+async def get_today_summary():
+    """Returns totals for completed rentals + player sessions started today (UTC)."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    rentals = await db.rentals.find({"status": "completed"}, {"_id": 0}).to_list(2000)
+    rentals_today = [
+        r for r in rentals
+        if str(r.get("start_time", "")).startswith(today) and r.get("final_amount") is not None
+    ]
+    rentals_total = sum(float(r.get("final_amount") or 0) for r in rentals_today)
+
+    players = await db.players.find({"status": "completed"}, {"_id": 0}).to_list(2000)
+    players_today = [
+        p for p in players
+        if str(p.get("start_time", "")).startswith(today) and p.get("final_amount") is not None
+    ]
+    volei_total = sum(float(p.get("final_amount") or 0) for p in players_today if p.get("sport") == "volei")
+    futebol_total = sum(float(p.get("final_amount") or 0) for p in players_today if p.get("sport") == "futebol")
+    volei_count = sum(1 for p in players_today if p.get("sport") == "volei")
+    futebol_count = sum(1 for p in players_today if p.get("sport") == "futebol")
+
+    return {
+        "date": today,
+        "rentals": {
+            "count": len(rentals_today),
+            "total": round(rentals_total, 2),
+        },
+        "volei": {
+            "count": volei_count,
+            "total": round(volei_total, 2),
+        },
+        "futebol": {
+            "count": futebol_count,
+            "total": round(futebol_total, 2),
+        },
+        "grand_total": round(rentals_total + volei_total + futebol_total, 2),
+    }
+
 # Player (volei/futebol) endpoints
 @api_router.post("/players/start")
 async def start_player(data: PlayerStart):
