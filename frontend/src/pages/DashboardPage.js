@@ -13,6 +13,7 @@ import { Play, Pause, Square, Clock, Settings, Image as ImageIcon, User, Waves, 
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import DuchaTimer from "@/components/DuchaTimer";
 import PlayersControl from "@/components/PlayersControl";
+import PixQuickPay from "@/components/PixQuickPay";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -668,6 +669,7 @@ const DashboardPage = () => {
                   R$ {calculateAmount(activeRentals[completingRental.id]).toFixed(2)}
                 </p>
               </div>
+              <PixQuickPay amount={calculateAmount(activeRentals[completingRental.id])} label="Valor da locação" />
               <Button
                 className="w-full rounded-xl"
                 onClick={handleCompleteRental}

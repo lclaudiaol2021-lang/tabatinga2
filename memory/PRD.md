@@ -46,3 +46,18 @@
 
 ### Tests
 - `/app/backend/tests/test_new_features.py` (criado pelo testing agent — 6/6 passando)
+
+## Iteração 3 (Jan/2026) - PIX Quick Pay
+### Implementado
+- Componente `PixQuickPay.js` (frontend) que busca `settings.pix_qr_url` e exibe:
+  - QR Code PIX cadastrado nas Configurações
+  - Valor a pagar em destaque (3xl, verde)
+  - Botão "Copiar valor" (copia o número formatado para clipboard)
+  - Estado vazio: avisa para cadastrar o QR em Configurações
+- Integrado em 2 modais de finalização:
+  - `/dashboard` modal "Finalizar Locação" (DashboardPage.js)
+  - `PlayersControl` modal "Finalizar sessão" (jogadores volei/futebol)
+- O QR no comprovante de prancha (`ReceiptPage.js`) já existia — agora também aparece no modal antes mesmo da finalização
+
+### Como o admin cadastra o QR
+Configurações → Upload QR Code PIX → Salvar

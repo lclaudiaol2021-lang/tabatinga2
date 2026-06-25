@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import PixQuickPay from "@/components/PixQuickPay";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const HOURLY_RATE = 20.0;
@@ -279,6 +280,7 @@ const PlayersControl = () => {
                   R$ {amount(endingPlayer).toFixed(2)}
                 </p>
               </div>
+              <PixQuickPay amount={amount(endingPlayer)} label="Valor da sessão" />
               <Button
                 className="w-full rounded-xl"
                 onClick={handleEnd}
