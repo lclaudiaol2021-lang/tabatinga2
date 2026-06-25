@@ -9,13 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Play, Pause, Square, Clock, Settings, Image as ImageIcon, User, Waves, DollarSign, Timer, AlertTriangle } from "lucide-react";
+import { Play, Pause, Square, Clock, Settings, Image as ImageIcon, User, Waves, DollarSign, Timer, AlertTriangle, TrendingUp } from "lucide-react";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import DuchaTimer from "@/components/DuchaTimer";
 import PlayersControl from "@/components/PlayersControl";
 import PixQuickPay from "@/components/PixQuickPay";
-import DailySummary from "@/components/DailySummary";
-import WeeklyChart from "@/components/WeeklyChart";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -438,11 +436,15 @@ const DashboardPage = () => {
 
         {/* Conteúdo Principal */}
         <main className="flex-1 ml-80 px-6 py-8">
-          <DailySummary />
-          <WeeklyChart />
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-4xl font-bold" data-testid="dashboard-title">Controle de Pranchas</h1>
             <div className="flex gap-3 flex-wrap">
+              <Link to="/faturamento">
+                <Button className="rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white shadow-md" data-testid="faturamento-link">
+                  <TrendingUp className="mr-2 h-4 w-4" />
+                  Faturamento
+                </Button>
+              </Link>
               <Link to="/gerenciar-pranchas">
                 <Button variant="outline" className="rounded-xl" data-testid="manage-boards-link">
                   <Settings className="mr-2 h-4 w-4" />

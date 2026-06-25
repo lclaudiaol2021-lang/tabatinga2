@@ -15,6 +15,7 @@ import HistoryPage from "@/pages/HistoryPage";
 import SettingsPage from "@/pages/SettingsPage";
 import ManageGalleryPage from "@/pages/ManageGalleryPage";
 import ReceiptPage from "@/pages/ReceiptPage";
+import FaturamentoPage from "@/pages/FaturamentoPage";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -67,6 +68,11 @@ function App() {
               <Route path="/comprovante/:rentalId" element={
                 <ProtectedRoute>
                   <ReceiptPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/faturamento" element={
+                <ProtectedRoute>
+                  <FaturamentoPage />
                 </ProtectedRoute>
               } />
             </Routes>

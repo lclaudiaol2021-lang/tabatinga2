@@ -80,3 +80,10 @@ Configurações → Upload QR Code PIX → Salvar
   - Tooltip mostrando valores de cada categoria + total do dia
   - "Total na semana" em destaque no canto direito
   - Auto-refresh a cada 120s
+
+## Iteração 6 (Jan/2026) - Faturamento em área dedicada
+### Implementado
+- Nova rota `/faturamento` (FaturamentoPage.js) com header "Voltar"
+- Movidos `DailySummary` + `WeeklyChart` para essa página
+- Dashboard ficou limpo (sem faturamento à vista)
+- Botão verde "Faturamento" (gradient emerald-green, ícone TrendingUp) no topo do `/dashboard` para acessar
