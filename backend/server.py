@@ -133,6 +133,25 @@ class PushSubscription(BaseModel):
     keys: Dict
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# Players (volleyball/football) models
+class Player(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    sport: str  # "volei" or "futebol"
+    hourly_rate: float = 20.0
+    start_time: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    end_time: Optional[datetime] = None
+    status: str = "active"  # active | completed
+    final_amount: Optional[float] = None
+
+class PlayerStart(BaseModel):
+    name: str
+    sport: str
+    hourly_rate: Optional[float] = 20.0
+
+class PlayerEnd(BaseModel):
+    final_amount: Optional[float] = None
+
 # Auth endpoints - acesso liberado sem senha
 @api_router.post("/auth/login")
 async def login(credentials: UserLogin = None):
@@ -680,6 +699,53 @@ async def get_surf_news():
     random.shuffle(news)
     return news[:9]
 
+# Player (volei/futebol) endpoints
+@api_router.post("/players/start")
+async def start_player(data: PlayerStart):
+    if data.sport not in ("volei", "futebol"):
+        raise HTTPException(400, "Sport must be 'volei' or 'futebol'")
+    player = Player(name=data.name, sport=data.sport, hourly_rate=data.hourly_rate or 20.0)
+    doc = player.model_dump()
+    doc['start_time'] = doc['start_time'].isoformat()
+    await db.players.insert_one(doc)
+    return player
+
+@api_router.get("/players/active")
+async def get_active_players():
+    players = await db.players.find({"status": "active"}, {"_id": 0}).to_list(200)
+    for p in players:
+        if isinstance(p.get('start_time'), str):
+            p['start_time'] = datetime.fromisoformat(p['start_time'])
+    return players
+
+@api_router.get("/players/history")
+async def get_players_history(date: Optional[str] = None):
+    query = {"status": "completed"}
+    players = await db.players.find(query, {"_id": 0}).sort("start_time", -1).limit(500).to_list(500)
+    if date:
+        players = [p for p in players if str(p.get('start_time', '')).startswith(date)]
+    return players
+
+@api_router.put("/players/{player_id}/end")
+async def end_player(player_id: str, data: PlayerEnd):
+    player = await db.players.find_one({"id": player_id}, {"_id": 0})
+    if not player:
+        raise HTTPException(404, "Player not found")
+    update_data = {
+        "status": "completed",
+        "end_time": datetime.now(timezone.utc).isoformat(),
+        "final_amount": data.final_amount,
+    }
+    await db.players.update_one({"id": player_id}, {"$set": update_data})
+    return {"success": True}
+
+@api_router.delete("/players/{player_id}")
+async def delete_player(player_id: str):
+    result = await db.players.delete_one({"id": player_id})
+    if result.deleted_count == 0:
+        raise HTTPException(404, "Player not found")
+    return {"success": True}
+
 # Push notification subscription
 @api_router.post("/push/subscribe")
 async def subscribe_push(subscription: Dict):
@@ -727,7 +793,7 @@ async def update_settings(settings: Dict):
 
 # Upload endpoint
 @api_router.post("/upload")
-async def upload_file(file: UploadFile = File(...)):
+async def upload_file(request: Request, file: UploadFile = File(...)):
     file_ext = Path(file.filename).suffix
     file_id = str(uuid.uuid4())
     filename = f"{file_id}{file_ext}"
@@ -736,9 +802,16 @@ async def upload_file(file: UploadFile = File(...)):
     with file_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
-    # Return full URL with BACKEND_URL
-    backend_url = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001')
-    full_url = f"{backend_url}/uploads/{filename}"
+    # Build absolute URL using request origin (works through k8s ingress)
+    origin = request.headers.get('origin') or request.headers.get('referer') or ''
+    if origin:
+        # Strip trailing slashes / path
+        from urllib.parse import urlparse
+        parsed = urlparse(origin)
+        base = f"{parsed.scheme}://{parsed.netloc}"
+        full_url = f"{base}/uploads/{filename}"
+    else:
+        full_url = f"/uploads/{filename}"
     
     return {"url": full_url}
 

@@ -11,6 +11,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Play, Pause, Square, Clock, Settings, Image as ImageIcon, User, Waves, DollarSign, Timer, AlertTriangle } from "lucide-react";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import DuchaTimer from "@/components/DuchaTimer";
+import PlayersControl from "@/components/PlayersControl";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -464,6 +466,16 @@ const DashboardPage = () => {
                   Configurações
                 </Button>
               </Link>
+            </div>
+          </div>
+
+          {/* Ducha + Time (Vôlei/Futebol) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+            <div className="lg:col-span-1">
+              <DuchaTimer />
+            </div>
+            <div className="lg:col-span-2">
+              <PlayersControl />
             </div>
           </div>
 

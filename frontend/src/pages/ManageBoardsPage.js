@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Edit, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, Upload, Camera } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -208,16 +208,33 @@ const ManageBoardsPage = () => {
             </div>
             <div>
               <Label htmlFor="image">Imagem da Prancha</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="image"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="rounded-lg"
-                  disabled={uploading}
-                  data-testid="board-image-input"
-                />
+              <div className="grid grid-cols-2 gap-2">
+                <label className="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-primary/40 rounded-lg p-4 hover:bg-primary/5 transition" data-testid="board-camera-label">
+                  <Camera className="h-6 w-6 text-primary mb-1" />
+                  <span className="text-xs font-semibold">Tirar foto</span>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    disabled={uploading}
+                    data-testid="board-camera-input"
+                  />
+                </label>
+                <label className="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-muted-foreground/40 rounded-lg p-4 hover:bg-muted/40 transition" data-testid="board-gallery-label">
+                  <Upload className="h-6 w-6 text-muted-foreground mb-1" />
+                  <span className="text-xs font-semibold">Da galeria</span>
+                  <Input
+                    id="image"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    disabled={uploading}
+                    data-testid="board-image-input"
+                  />
+                </label>
               </div>
               {formData.image_url && (
                 <img src={formData.image_url} alt="Preview" className="mt-2 w-32 h-32 object-cover rounded-lg" />
